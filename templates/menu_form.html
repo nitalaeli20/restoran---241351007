@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block isi %}
+<form method="post" enctype="multipart/form-data" class="kartu sempit">
+  <h1>{{ "Ubah" if item else "Tambah" }} Menu</h1>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Nama <input name="nama" required maxlength="80" value="{{ item.nama if item }}"></label>
+  <label>Deskripsi <textarea name="deskripsi" required maxlength="200">{{ item.deskripsi if item }}</textarea></label>
+  <label>Harga per kotak <input type="number" name="harga" required min="1" max="1000000" value="{{ item.harga if item }}"></label>
+  <label>Pilih gambar bawaan
+    <select name="gambar_bawaan">
+      {% if item and item.gambar.startswith('upload/') %}
+        <option value="keep" selected>Pertahankan gambar upload saat ini</option>
+      {% endif %}
+      {% for kode, label in gambar_bawaan.items() %}
+        <option value="{{ kode }}" {% if item and item.gambar == kode %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Atau upload gambar baru (PNG/JPG/WEBP, maks. 2 MB)
+    <input type="file" name="gambar_upload" accept="image/png,image/jpeg,image/webp">
+  </label>
+  {% if item %}
+    <img class="menu-foto" src="{{ url_gambar(item.gambar) }}" alt="{{ item.nama }}">
+  {% endif %}
+  <label><input type="checkbox" name="aktif" {% if not item or item.aktif %}checked{% endif %}> Tersedia</label>
+  <button>Simpan</button>
+</form>
+{% endblock %}

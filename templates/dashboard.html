@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block isi %}
+<h1>Menu DAPOER MAMO</h1>
+<p>Pre-order minimal 10 kotak, paling lambat H-2 sebelum pengantaran.</p>
+{% if user.role == 'admin' %}<p><a class="tombol" href="{{ url_for('tambah_menu') }}">+ Tambah Menu</a></p>{% endif %}
+<div class="grid">
+{% for m in menu %}
+  <article class="kartu">
+    <img class="menu-foto" src="{{ url_gambar(m.gambar) }}" alt="{{ m.nama }}">
+    <h2>{{ m.nama }}</h2>
+    <p>{{ m.deskripsi }}</p>
+    <p class="harga">Rp{{ "{:,}".format(m.harga).replace(",", ".") }} / kotak</p>
+    {% if user.role == 'admin' %}
+      {% if not m.aktif %}<p><em>Nonaktif</em></p>{% endif %}
+      <a class="tombol" href="{{ url_for('ubah_menu', id=m.id) }}">Ubah</a>
+      <form method="post" action="{{ url_for('hapus_menu', id=m.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="bahaya">Hapus</button>
+      </form>
+    {% else %}
+      <a class="tombol" href="{{ url_for('pesan', id=m.id) }}">Pre-Order</a>
+    {% endif %}
+  </article>
+{% else %}<p>Belum ada menu.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block isi %}
+<section class="auth-wrap">
+  <div class="auth-hero">
+    <span class="auth-pill">🍱 DAPOER MAMO • PRE-ORDER KATERING</span>
+    <div>
+      <h2>Sajian Nasi Kotak Hangat untuk Setiap Acara</h2>
+      <p>Pesan praktis untuk rapat, syukuran, hingga acara keluarga dengan rasa rumahan yang terjaga.</p>
+    </div>
+    <div class="auth-gallery">
+      <img src="{{ url_for('static', filename='images/ayam-bakar.jpg') }}" alt="Nasi Kotak Ayam Bakar">
+      <img src="{{ url_for('static', filename='images/rendang.jpg') }}" alt="Nasi Kotak Rendang">
+      <img src="{{ url_for('static', filename='images/tutug-oncom.jpg') }}" alt="Nasi Tutug Oncom">
+    </div>
+    <ul class="auth-points">
+      <li>✓ Pre-order mulai 10 kotak, maksimal H-2</li>
+      <li>✓ Pembayaran Transfer BRI &amp; QRIS (bisa DP 50%)</li>
+      <li>✓ Keamanan akun terenkripsi &amp; verifikasi peran</li>
+    </ul>
+  </div>
+
+  <form method="post" class="auth-panel">
+    <h1>Login</h1>
+    <p class="auth-sub">Masuk untuk memesan menu atau memantau status pesanan Anda.</p>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Username
+      <input name="username" required maxlength="30" placeholder="Masukkan username">
+    </label>
+    <label>Password
+      <input type="password" name="password" required placeholder="Masukkan password">
+    </label>
+    <button class="btn-penuh">Masuk ke DAPOER MAMO</button>
+    <p class="auth-footer">Belum punya akun? <a href="{{ url_for('register') }}">Daftar Pelanggan</a></p>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block isi %}
+<h1>Log Keamanan (100 terbaru)</h1>
+<div class="geser"><table>
+<tr><th>Waktu (WIB)</th><th>User</th><th>IP</th><th>Kejadian</th></tr>
+{% for l in logs %}<tr><td>{{ l.waktu }}</td><td>{{ l.username }}</td><td>{{ l.ip }}</td><td>{{ l.kejadian }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

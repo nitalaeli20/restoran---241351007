@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block isi %}
+<h1>{{ "Semua Pesanan" if user.role == 'admin' else "Pesanan Saya" }}</h1>
+<div class="geser"><table>
+<tr><th>No</th><th>Pemesan</th><th>Menu</th><th>Jumlah</th><th>Total</th><th>Kirim</th><th>Alamat</th><th>Status Pesanan</th><th>Pembayaran</th><th>Aksi</th></tr>
+{% for p in pesanan %}
+{% set total = p.harga * p.jumlah %}
+{% set sisa = total - p.terbayar %}
+<tr>
+  <td>{{ p.id }}</td><td>{{ p.username }}</td><td>{{ p.menu_nama }}</td><td>{{ p.jumlah }}</td>
+  <td>Rp{{ "{:,}".format(total).replace(",", ".") }}</td>
+  <td>{{ p.tanggal_kirim }}</td><td>{{ p.alamat }}</td><td>{{ p.status }}</td>
+  <td>
+    {% set kelas = 'badge-lunas' if p.status_bayar == 'Lunas' else ('badge-dp' if p.status_bayar == 'DP Lunas' else ('badge-verif' if p.status_bayar == 'Menunggu Verifikasi' else ('badge-tolak' if p.status_bayar == 'Ditolak' else ''))) %}
+    <span class="badge {{ kelas }}">{{ p.status_bayar }}</span>
+    {% if p.terbayar > 0 and sisa > 0 %}
+      <div><small>Terbayar: Rp{{ "{:,}".format(p.terbayar).replace(",", ".") }} | Sisa: Rp{{ "{:,}".format(sisa).replace(",", ".") }}</small></div>
+    {% endif %}
+    {% if p.metode_bayar %}
+      <div><small>{{ p.metode_bayar }}{% if p.jenis_bayar %} ({{ p.jenis_bayar }}{% if p.bayar_terakhir > 0 %} Rp{{ "{:,}".format(p.bayar_terakhir).replace(",", ".") }}{% endif %}){% endif %}{% if p.ref_bayar %}: {{ p.ref_bayar }}{% endif %}</small></div>
+    {% endif %}
+    {% if p.bukti_bayar %}
+      <div><a href="{{ url_for('bukti_bayar_file', id=p.id) }}" target="_blank" rel="noopener noreferrer">Lihat Foto Bukti</a></div>
+    {% endif %}
+  </td>
+  <td>
+  {% if user.role == 'admin' %}
+    <form class="form-mini" method="post" action="{{ url_for('ubah_status', id=p.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <select name="status">{% for s in status %}<option {% if s == p.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <button>Simpan Pesanan</button>
+    </form>
+    <form class="form-mini" method="post" action="{{ url_for('verifikasi_bayar', id=p.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <select name="status_bayar">{% for sb in status_bayar %}<option {% if sb == p.status_bayar %}selected{% endif %}>{{ sb }}</option>{% endfor %}</select>
+      <button>Simpan Bayar</button>
+    </form>
+  {% else %}
+    {% if p.status != 'Dibatalkan' and p.status_bayar in ['Belum Bayar', 'DP Lunas', 'Ditolak'] %}
+      <a class="tombol" href="{{ url_for('bayar_pesanan', id=p.id) }}">{{ "Lunasi Sisa" if p.status_bayar == 'DP Lunas' else "Bayar" }}</a>
+    {% endif %}
+    {% if p.status == 'Menunggu' and p.status_bayar in ['Belum Bayar', 'Ditolak'] %}
+      <form method="post" action="{{ url_for('batal_pesanan', id=p.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="bahaya">Batalkan</button>
+      </form>
+    {% endif %}
+  {% endif %}
+  </td>
+</tr>
+{% else %}<tr><td colspan="10">Belum ada pesanan.</td></tr>
+{% endfor %}
+</table></div>
+{% endblock %}

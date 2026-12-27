@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block isi %}
+<form method="post" class="kartu sempit">
+  <h1>Pre-Order: {{ item.nama }}</h1>
+  <img class="menu-foto" src="{{ url_gambar(item.gambar) }}" alt="{{ item.nama }}">
+  <p class="harga">Rp{{ "{:,}".format(item.harga).replace(",", ".") }} / kotak</p>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Jumlah kotak <input type="number" name="jumlah" required min="{{ min_porsi }}" max="{{ max_porsi }}"></label>
+  <label>Tanggal kirim <input type="date" name="tanggal" required min="{{ minimal }}"></label>
+  <label>Alamat pengiriman <textarea name="alamat" required minlength="10" maxlength="200"></textarea></label>
+  <button>Lanjut ke Pembayaran</button>
+</form>
+{% endblock %}

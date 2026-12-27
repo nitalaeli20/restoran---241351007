@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block isi %}
+<form method="post" enctype="multipart/form-data" class="kartu sempit">
+  <h1>Pembayaran Pesanan #{{ p.id }}</h1>
+  <div class="info-bayar">
+    <p><strong>Menu:</strong> {{ p.menu_nama }} ({{ p.jumlah }} kotak)</p>
+    <p><strong>Tanggal kirim:</strong> {{ p.tanggal_kirim }}</p>
+    <p><strong>Total Pesanan:</strong> Rp{{ "{:,}".format(total).replace(",", ".") }}</p>
+    {% if terbayar > 0 %}
+      <p><strong>Sudah Dibayar (DP):</strong> Rp{{ "{:,}".format(terbayar).replace(",", ".") }}</p>
+      <p class="harga">Sisa Pelunasan: Rp{{ "{:,}".format(sisa).replace(",", ".") }}</p>
+    {% else %}
+      <p class="harga">DP 50%: Rp{{ "{:,}".format(nominal_dp).replace(",", ".") }} | Penuh: Rp{{ "{:,}".format(total).replace(",", ".") }}</p>
+    {% endif %}
+    <hr>
+    <p><strong>1. Transfer Bank BRI:</strong><br>No. Rekening: <strong>373601027202532</strong><br>Atas Nama: <strong>Romlah</strong></p>
+    <p><strong>2. QRIS:</strong> Scan kode QR berikut:</p>
+    <img class="qris-foto" src="{{ url_for('static', filename='images/qris-dapoer-mamo.jpg') }}" alt="QRIS Pembayaran WAROENG MAMO">
+  </div>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% if terbayar > 0 %}
+    <p><strong>Jenis Pembayaran:</strong> Pelunasan Sisa (Rp{{ "{:,}".format(sisa).replace(",", ".") }})</p>
+  {% else %}
+    <label>Jenis Pembayaran
+      <select name="jenis_bayar" required>
+        <option value="dp">Bayar DP 50% — Rp{{ "{:,}".format(nominal_dp).replace(",", ".") }}</option>
+        <option value="penuh">Bayar Penuh 100% — Rp{{ "{:,}".format(total).replace(",", ".") }}</option>
+      </select>
+    </label>
+  {% endif %}
+  <label>Metode Pembayaran
+    <select name="metode" required>
+      {% for kode, ket in metode_bayar.items() %}
+        <option value="{{ kode }}" {% if p.metode_bayar == kode %}selected{% endif %}>{{ kode }} — {{ ket }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Upload Foto Bukti Pembayaran (PNG/JPG/WEBP, maks. 2 MB)
+    <input type="file" name="bukti_bayar" accept="image/png,image/jpeg,image/webp" required>
+  </label>
+  <label>Catatan (opsional)
+    <input name="referensi" maxlength="60" placeholder="Contoh: Transfer a.n. Budi (opsional)">
+  </label>
+  <button>{{ "Kirim Bukti Pelunasan" if terbayar > 0 else "Kirim Bukti Pembayaran" }}</button>
+  <p><a href="{{ url_for('daftar_pesanan') }}">Kembali ke daftar pesanan</a></p>
+</form>
+{% endblock %}
